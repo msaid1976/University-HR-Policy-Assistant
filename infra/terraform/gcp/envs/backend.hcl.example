@@ -1,0 +1,3 @@
+# Written by: python -m hr_assistant.deploy gcp <env> bootstrap
+bucket = "REPLACE-hr-assistant-tfstate"
+prefix = "hr-assistant"

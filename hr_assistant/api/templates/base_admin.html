@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }} · Admin console{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="page-{{ page }} portal-admin">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header admin-header">
+    <a class="brand" href="/admin/reviews">HR Admin Console</a>
+    <nav aria-label="Admin">
+      <ul>
+        {% if is_staff %}<li><a href="/admin/reviews" {% if page == "reviews" %}aria-current="page"{% endif %}>Reviews</a></li>{% endif %}
+        {% if is_admin %}
+        <li><a href="/admin/documents" {% if page == "documents" %}aria-current="page"{% endif %}>Documents</a></li>
+        <li><a href="/admin/users" {% if page == "users" %}aria-current="page"{% endif %}>Users</a></li>
+        <li><a href="/admin/security" {% if page == "security" %}aria-current="page"{% endif %}>Blocked</a></li>
+        <li><a href="/admin/costs" {% if page == "costs" %}aria-current="page"{% endif %}>Costs</a></li>
+        {% endif %}
+        {% if me %}<li><a href="/admin/account" {% if page == "account" %}aria-current="page"{% endif %}>My account</a></li>{% endif %}
+        <li><a href="/">Employee app</a></li>
+        <li><a href="{{ notice_url }}">Privacy notice</a></li>
+      </ul>
+    </nav>
+    {% if me %}
+    <div class="session">
+      <span class="who">{{ me.display_name or me.email }} ({{ me.role }})</span>
+      <button id="signOut" type="button" class="btn btn-small" data-next="/admin/login">Sign out</button>
+    </div>
+    {% endif %}
+  </header>
+  {% block body %}{% endblock %}
+  {% block scripts %}{% if me %}<script src="/static/js/common.js"></script>{% endif %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Written by: python -m hr_assistant.deploy aws <env> bootstrap
+bucket       = "REPLACE-hr-assistant-tfstate"
+key          = "hr-assistant/aws.tfstate"
+region       = "ap-southeast-1"
+encrypt      = true
+use_lockfile = true

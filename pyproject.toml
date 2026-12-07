@@ -1,0 +1,36 @@
+[project]
+name = "hr-policy-assistant"
+version = "0.1.0"
+description = "Production HR Policy agentic AI assistant (merge of Code A + Code B)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["reference", ".baseline_run", ".venv", ".pytest_tmp", "logs"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra -m 'not integration' --basetemp=.pytest_tmp -p no:cacheprovider"
+markers = [
+    "integration: needs live services (Qdrant, model providers, Jina, Postgres, Redis); run with -m integration",
+]
+filterwarnings = [
+    "ignore:.*langchain-community.*:DeprecationWarning",
+    "ignore:Payload indexes have no effect in the local Qdrant:UserWarning",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["reference"]  # read-only snapshot of the original Code A/B
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+ignore = ["B008"]  # FastAPI Depends() in defaults
+
+[tool.ruff.lint.per-file-ignores]
+# Legacy Code A modules (long prompt/test-case strings). They are rewritten in
+# Stages 2 (gateway), 4 (guardrails) and 8 (evaluation); remove these entries then.
+"hr_assistant/evaluation.py" = ["E501"]
+"hr_assistant/gateway.py" = ["E501"]
+"hr_assistant/guardrails.py" = ["E501"]

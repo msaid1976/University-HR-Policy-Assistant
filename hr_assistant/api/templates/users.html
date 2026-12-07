@@ -1,0 +1,80 @@
+{% extends "base_admin.html" %}
+{% block title %}Users · {{ app_name }}{% endblock %}
+{% block body %}
+  <main id="main" class="admin" tabindex="-1">
+    <h1>Users</h1>
+    <p class="muted">Create accounts and set each person's role. The attributes decide which policy documents they can see; <code>*</code> means not set, so they see only documents for everyone.</p>
+
+    <section class="card" aria-labelledby="createTitle">
+      <h2 id="createTitle">Add a user</h2>
+      <form id="createForm" class="field-grid">
+        <div><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="off"></div>
+        <div><label for="display_name">Name</label><input id="display_name" name="display_name" type="text" required maxlength="100" autocomplete="off"></div>
+        <div><label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="employee" selected>Employee</option>
+            <option value="hr_reviewer">HR reviewer</option>
+            <option value="hr_admin">HR administrator</option>
+          </select></div>
+        <div><label for="country">Country code</label><input id="country" name="country" type="text" value="*" maxlength="64"></div>
+        <div><label for="department">Department</label><input id="department" name="department" type="text" value="*" maxlength="64"></div>
+        <div><label for="grade">Grade</label><input id="grade" name="grade" type="text" value="*" maxlength="64"></div>
+        <div><label for="employment_type">Employment type</label><input id="employment_type" name="employment_type" type="text" value="*" maxlength="64"></div>
+        <div class="field-end"><button type="submit" class="btn btn-primary">Create account</button></div>
+      </form>
+      <p id="createStatus" role="status"></p>
+    </section>
+
+    <section aria-labelledby="listTitle">
+      <h2 id="listTitle">Accounts</h2>
+      <p id="listStatus" class="muted" role="status" tabindex="-1">Loading users…</p>
+      <div class="table-scroll" role="region" aria-label="Table of accounts" tabindex="0">
+        <table>
+          <thead><tr>
+            <th scope="col">Name and email</th><th scope="col">Role</th><th scope="col">Attributes</th>
+            <th scope="col">Status</th><th scope="col">Actions</th>
+          </tr></thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="passwordDialog" aria-labelledby="passwordTitle">
+    <h2 id="passwordTitle">Temporary password</h2>
+    <p>Give this to <strong id="passwordFor"></strong>. It is shown only once and must be changed at the first sign-in.</p>
+    <p><code id="passwordValue" class="secret"></code></p>
+    <div class="actions"><button type="button" class="btn btn-primary" data-close autofocus>Done</button></div>
+  </dialog>
+
+  <dialog id="editDialog" aria-labelledby="editTitle">
+    <form id="editForm">
+      <h2 id="editTitle">Edit user</h2>
+      <div class="stack">
+        <div><label for="editName">Name</label><input id="editName" name="display_name" type="text" required maxlength="100"></div>
+        <div><label for="editCountry">Country code</label><input id="editCountry" name="country" type="text" maxlength="64"></div>
+        <div><label for="editDepartment">Department</label><input id="editDepartment" name="department" type="text" maxlength="64"></div>
+        <div><label for="editGrade">Grade</label><input id="editGrade" name="grade" type="text" maxlength="64"></div>
+        <div><label for="editType">Employment type</label><input id="editType" name="employment_type" type="text" maxlength="64"></div>
+      </div>
+      <p id="editError" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Please confirm</h2>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button id="confirmYes" type="button" class="btn btn-danger">Confirm</button>
+      <button type="button" class="btn" data-close autofocus>Go back</button>
+    </div>
+  </dialog>
+{% endblock %}
+{% block scripts %}
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/users.js"></script>
+{% endblock %}

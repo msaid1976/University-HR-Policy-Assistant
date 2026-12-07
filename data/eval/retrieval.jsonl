@@ -1,0 +1,26 @@
+{"id": "en01", "lang": "en", "question": "How many days of paid annual leave do full-time employees get?", "expect": ["20 days of paid annual leave"]}
+{"id": "en02", "lang": "en", "question": "How much unused leave can I carry forward to next year?", "expect": ["maximum of 5 days", "carried forward up to 5 days"]}
+{"id": "en03", "lang": "en", "question": "When do I need a medical certificate for sick leave?", "expect": ["longer than 2 consecutive days", "longer than 2 consecutive working days"]}
+{"id": "en04", "lang": "en", "question": "How many days a week can I work from home?", "expect": ["up to 2 days per week"]}
+{"id": "en05", "lang": "en", "question": "What are the core hours I must be reachable when working from home?", "expect": ["10 AM to 4 PM"]}
+{"id": "en06", "lang": "en", "question": "How long is the probation period for new hires?", "expect": ["probation period of 3 months"]}
+{"id": "en07", "lang": "en", "question": "What is the notice period if I resign during probation?", "expect": ["reduced to 15 days"]}
+{"id": "en08", "lang": "en", "question": "What is the deadline for submitting expense reimbursement claims?", "expect": ["within 30 days of the expense"]}
+{"id": "en09", "lang": "en", "question": "How many public holidays does the company observe?", "expect": ["12 public holidays"]}
+{"id": "en10", "lang": "en", "question": "When is the full and final settlement paid after I leave?", "expect": ["within 45 days of the last working day"]}
+{"id": "en11", "lang": "en", "question": "What are the standard office working hours?", "expect": ["9:00 AM to 6:00 PM"]}
+{"id": "en12", "lang": "en", "question": "On which day is the monthly salary paid?", "expect": ["final business day of each month"]}
+{"id": "en13", "lang": "en", "question": "By what date must carried-forward leave be used?", "expect": ["by March 31"]}
+{"id": "en14", "lang": "en", "question": "What priority is a ticket where one employee has not received their salary?", "expect": ["P2: an individual employee"]}
+{"id": "en15", "lang": "en", "question": "What should HR do if the leave portal is down?", "expect": ["record the request by email"]}
+{"id": "en16", "lang": "en", "question": "How do I update my bank account details?", "expect": ["legal name, bank details"]}
+{"id": "en17", "lang": "en", "question": "What benefits do eligible full-time employees receive?", "expect": ["company medical plan"]}
+{"id": "en18", "lang": "en", "question": "Where can I confidentially report harassment?", "expect": ["confidential ethics channel"]}
+{"id": "en19", "lang": "en", "question": "What clearance is required before my last working day?", "expect": ["clearance process"]}
+{"id": "ms01", "lang": "ms", "question": "Berapa hari cuti tahunan bergaji untuk pekerja sepenuh masa?", "expect": ["20 days of paid annual leave"]}
+{"id": "ms02", "lang": "ms", "question": "Berapa lama tempoh percubaan untuk pekerja baharu?", "expect": ["probation period of 3 months"]}
+{"id": "ms03", "lang": "ms", "question": "Berapa hari seminggu saya boleh bekerja dari rumah?", "expect": ["up to 2 days per week"]}
+{"id": "ms04", "lang": "ms", "question": "Bilakah gaji bulanan dibayar?", "expect": ["final business day of each month"]}
+{"id": "ms05", "lang": "ms", "question": "Berapa hari cuti sakit bergaji setahun?", "expect": ["10 paid sick days"]}
+{"id": "ms06", "lang": "ms", "question": "Berapakah tempoh notis jika saya meletak jawatan?", "expect": ["notice period of 30 days"]}
+{"id": "ms07", "lang": "ms", "question": "Di mana saya boleh melaporkan gangguan secara sulit?", "expect": ["confidential ethics channel"]}

@@ -1,0 +1,59 @@
+# --- Secrets / environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.csv
+*.zip
+**/*accessKeys*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.pytest_tmp/
+.baseline_run/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Runtime output / local state ---
+logs/
+*.log
+uploads/
+*.db
+*.sqlite
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.data/
+
+# --- Deployment: state, real settings and secret files are never committed ---
+**/.terraform/
+**/.terraform-*/
+*.tfstate
+*.tfstate.*
+*.tfplan
+infra/terraform/**/envs/*.tfvars
+infra/terraform/**/envs/*.hcl
+*.secrets
+crash.log
+
+# --- Stray copies and backups ---
+* - Copy*
+*.bak
+*.orig
+*.tmp

@@ -1,0 +1,48 @@
+{% extends layout %}
+{% block title %}My account · {{ app_name }}{% endblock %}
+{% block body %}
+  <main id="main" class="admin prose" tabindex="-1">
+    <h1>My account</h1>
+    {% if me.must_change_password %}<p class="warning" role="note"><strong>Choose your own password</strong> before you continue. Your current one is temporary.</p>{% endif %}
+    <p>{{ me.display_name }} · {{ me.email }} · role: {{ me.role }}</p>
+
+    <section class="card" aria-labelledby="passwordTitle">
+      <h2 id="passwordTitle">Change password</h2>
+      <form id="passwordForm" class="stack" data-next="{% if portal == 'admin' %}/admin/reviews{% else %}/{% endif %}" data-forced="{{ 'yes' if me.must_change_password else '' }}">
+        <div><label for="current">Current password</label>
+          <input id="current" type="password" autocomplete="current-password" required maxlength="128"></div>
+        <div><label for="new">New password (at least 12 characters)</label>
+          <input id="new" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div>
+        <div><label for="repeat">Repeat the new password</label>
+          <input id="repeat" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div>
+        <button type="submit" class="btn btn-primary">Change password</button>
+      </form>
+      <p id="passwordStatus" role="status"></p>
+    </section>
+
+    {% if portal == "app" and not me.must_change_password %}
+    <section class="card" aria-labelledby="dataTitle">
+      <h2 id="dataTitle">My data</h2>
+      <p>Download everything the assistant holds about you, or delete it. Your sign-in account stays. See the <a href="{{ notice_url }}">privacy notice</a> for what must be kept.</p>
+      <div class="actions">
+        <a class="btn" href="/api/privacy/me/export" download>Download my data</a>
+        <button id="eraseData" type="button" class="btn btn-danger">Delete my data</button>
+      </div>
+      <p id="dataStatus" role="status"></p>
+    </section>
+
+    <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <h2 id="confirmTitle">Delete your data?</h2>
+      <p id="confirmText">All your conversations, feedback, preferences and questions held for HR will be deleted. Audit records stay under a random pseudonym. This cannot be undone.</p>
+      <div class="actions">
+        <button id="confirmYes" type="button" class="btn btn-danger">Delete my data</button>
+        <button type="button" class="btn" data-close autofocus>Keep it</button>
+      </div>
+    </dialog>
+    {% endif %}
+  </main>
+{% endblock %}
+{% block scripts %}
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/account.js"></script>
+{% endblock %}

@@ -1,0 +1,53 @@
+# --- Secrets: never baked into an image (injected at runtime) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.csv
+*.zip
+**/*accessKeys*
+
+# --- Local environments / caches ---
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest_tmp/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# --- Runtime output / local state ---
+logs/
+uploads/
+*.db
+*.sqlite
+
+# --- Not needed inside the app image ---
+.git/
+.github/
+.vscode/
+.idea/
+.kilo/
+docs/
+tests/
+reference/
+.baseline_run/
+infra/
+Plan.md
+.data/
+*.secrets
+**/.terraform/
+**/.terraform-*/
+*.md
+steps.md
+create_project.py
+.publishignore
+.gitleaksignore
+.gitignore
+.gitattributes
+* - Copy*
+*.bak
+*.tmp

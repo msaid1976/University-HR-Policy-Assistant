@@ -1,0 +1,3 @@
+# Load testing only (tests/load).
+-r requirements.txt
+locust==2.37.14

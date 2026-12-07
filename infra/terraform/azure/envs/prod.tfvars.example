@@ -1,0 +1,19 @@
+# Copy to prod.tfvars (git-ignored) and fill in. No secrets here.
+environment        = "prod"
+subscription_id    = "00000000-0000-0000-0000-000000000000"
+location           = "southeastasia"
+# domain_name      = "hr.example.com"
+min_instances      = 2
+max_instances      = 6
+database_sku       = "GP_Standard_D2ds_v5"
+redis_sku          = "Balanced_B1"
+log_retention_days = 90
+extra_environment = {
+  SUPPORT_CONTACT = "HR or the employee assistance programme"
+  PRIVACY_CONTACT = "privacy@example.com"
+}
+
+# Provider keys the secrets file must contain. Add the ones you use, for example
+# "CLOUDFLARE_ACCOUNT_ID" and "CLOUDFLARE_API_TOKEN", "MESH_API_KEY" or "LLM_CUSTOM_API_KEY", and name the
+# provider in extra_environment (LLM_BACKUP_PROVIDER, LLM_PRIMARY_PROVIDER, LLM_CUSTOM_BASE_URL, ...).
+# external_secrets = ["JINA_API_KEY", "QDRANT_URL", "QDRANT_API_KEY", "GROQ_API_KEY", "LOGFIRE_TOKEN"]

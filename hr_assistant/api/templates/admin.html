@@ -1,0 +1,33 @@
+{% extends "base_admin.html" %}
+{% block title %}HR review · {{ app_name }}{% endblock %}
+{% block body %}
+  <main id="main" class="admin" tabindex="-1">
+    <h1>HR review queue</h1>
+    <p class="muted">Sensitive questions, doubtful answers, escalations and document uploads wait here. The employee sees nothing until you decide.</p>
+    <div class="toolbar">
+      <label for="statusFilter">Show</label>
+      <select id="statusFilter">
+        <option value="open" selected>Open</option>
+        <option value="escalated">Overdue</option>
+        <option value="resolved">Resolved</option>
+        <option value="all">All</option>
+      </select>
+      <button id="refresh" type="button" class="btn">Refresh</button>
+    </div>
+    <p id="status" class="muted" role="status" tabindex="-1"></p>
+    <div id="reviews" class="review-list"></div>
+  </main>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Reject this review?</h2>
+    <p id="confirmText">A decision cannot be changed afterwards.</p>
+    <div class="actions">
+      <button id="confirmYes" type="button" class="btn btn-danger">Reject</button>
+      <button type="button" class="btn" data-close autofocus>Go back</button>
+    </div>
+  </dialog>
+{% endblock %}
+{% block scripts %}
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/admin.js"></script>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base_admin.html" %}
+{% block title %}No access · {{ app_name }}{% endblock %}
+{% block body %}
+  <main id="main" class="admin prose" tabindex="-1">
+    <h1>You do not have access to this page</h1>
+    <p>Your role is <strong>{{ me.role }}</strong>. Ask an HR administrator if you need more access.</p>
+    <p><a href="/">Go to the employee app</a></p>
+  </main>
+{% endblock %}

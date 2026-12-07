@@ -1,0 +1,41 @@
+{% extends "base_admin.html" %}
+{% block title %}Blocked questions · {{ app_name }}{% endblock %}
+{% block body %}
+  <main id="main" class="admin" tabindex="-1">
+    <h1>Blocked questions</h1>
+    <p class="muted">Questions the guardrails refused as an attempt to misuse the assistant. They were not answered, and nothing here releases them. Mark each one, and suspend the account if needed. Identifiers are masked. Self-harm messages are never listed.</p>
+    <div class="toolbar">
+      <label for="filter">Show</label>
+      <select id="filter">
+        <option value="open" selected>To review</option>
+        <option value="attack">Real attacks</option>
+        <option value="false_alarm">False alarms</option>
+        <option value="all">All</option>
+      </select>
+      <button id="refresh" class="btn" type="button">Refresh</button>
+    </div>
+    <p id="listStatus" class="muted" role="status" tabindex="-1">Loading…</p>
+    <div class="table-scroll" role="region" aria-label="Table of blocked questions" tabindex="0">
+      <table>
+        <thead><tr>
+          <th scope="col">When and who</th><th scope="col">Category</th><th scope="col">Question</th>
+          <th scope="col">Decision</th><th scope="col">Actions</th>
+        </tr></thead>
+        <tbody id="blockedRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Please confirm</h2>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button id="confirmYes" type="button" class="btn btn-danger">Confirm</button>
+      <button type="button" class="btn" data-close autofocus>Go back</button>
+    </div>
+  </dialog>
+{% endblock %}
+{% block scripts %}
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/security.js"></script>
+{% endblock %}

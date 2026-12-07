@@ -1,0 +1,28 @@
+{
+  "failover": {
+    "description": "Main provider; the backup only when the main one fails. The default.",
+    "routing": {"primary": 100, "backup": 0},
+    "fallback": true
+  },
+  "balanced": {
+    "description": "Main provider 90%, backup 10%, each falling back to the other.",
+    "routing": {"primary": 90, "backup": 10},
+    "fallback": true
+  },
+  "single": {
+    "description": "Main provider only.",
+    "routing": {"primary": 100, "backup": 0},
+    "fallback": false
+  },
+  "backup": {
+    "description": "Backup provider only, for an outage of the main provider.",
+    "routing": {"primary": 0, "backup": 100},
+    "fallback": false
+  },
+  "economy": {
+    "description": "As failover, with a lower daily token limit per user.",
+    "routing": {"primary": 100, "backup": 0},
+    "fallback": true,
+    "limits": {"gateway_daily_user_token_quota": 50000}
+  }
+}

@@ -1,0 +1,6 @@
+# Written by: python -m hr_assistant.deploy azure <env> bootstrap
+resource_group_name  = "rg-hr-assistant-tfstate"
+storage_account_name = "REPLACEtfstate"
+container_name       = "tfstate"
+key                  = "hr-assistant.tfstate"
+use_azuread_auth     = true

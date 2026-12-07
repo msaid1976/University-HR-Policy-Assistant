@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Privacy notice · {{ app_name }}{% endblock %}
+{% block body %}
+  <main id="main" class="admin prose" tabindex="-1">
+    <h1>Privacy notice</h1>
+    <p class="warning" role="note"><strong>Draft.</strong> This notice has not been approved. The assistant is a development system for test data only, not for real employee data.</p>
+
+    <h2>What the assistant does</h2>
+    <p>It answers questions about company HR policy with an AI model, using the company's policy documents. It does not make decisions about employees. Answers can be wrong: <strong>verify them with HR</strong>.</p>
+
+    <h2>What is processed</h2>
+    <ul>
+      <li>Your questions, the answers and a short summary of each conversation.</li>
+      <li>Questions held for HR review, with the draft answer and HR's reply.</li>
+      <li>Your feedback, and preferences such as answer language and length.</li>
+      <li>A question blocked as an attempt to misuse the assistant, which an HR administrator may read.</li>
+      <li>Your sign-in account: name, work email, role, a password hash and when you last signed in.</li>
+      <li>Your user id and job attributes (such as country, department and grade), which decide which policies you see.</li>
+      <li>Audit records of what happened and when, and usage and cost counters.</li>
+    </ul>
+
+    <h2>What to keep out of your questions</h2>
+    {% if masking %}
+    <p>Email addresses, phone numbers, Malaysian IC numbers, payment card and bank account numbers, passport and staff numbers are masked where they are recognised, before a model or search service sees your question or feedback comment. <strong>Masking can miss unusual spellings, and it does not remove names, health details or descriptions of events.</strong></p>
+    {% else %}
+    <p><strong>Identifier masking is switched off in this system.</strong> Everything you type is sent on as written.</p>
+    {% endif %}
+    <p>Do not type identity numbers or other people's private details.</p>
+
+    <h2>Who receives data</h2>
+    <p>These service providers process data for the assistant, some of them outside your country (for example in the United States):</p>
+    <ul>
+      <li>{{ model_providers }}: the AI models that check, route and write answers.</li>
+      <li>Jina: search over the policy documents. It receives your question so that it can search.</li>
+      <li>Qdrant Cloud: the policy search index, including a numeric form of some past questions used to reuse answers.</li>
+      <li>Logfire and, where configured, other monitoring tools: technical timings and errors, without your question or answer text.</li>
+      {% if content_tracing %}<li><strong>LangSmith: content tracing is switched on, so it receives the text of conversations.</strong></li>{% endif %}
+    </ul>
+    <p>HR staff see the questions held for their review. When you mark an answer “Not helpful” or report it, HR reviewers also see that question, the answer and your comment, so the assistant can be improved. Notifications to HR carry no question text.</p>
+
+    <h2>How long data is kept</h2>
+    <p>These are the proposed periods. Expired records are removed when the retention job runs.</p>
+    <div class="table-scroll" role="region" aria-label="Retention periods" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Record</th><th scope="col">Kept for</th></tr></thead>
+        <tbody>
+          {% for record, days in retention %}<tr><th scope="row">{{ record }}</th><td>{{ days }} days</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p>Sign-in accounts (name, work email, role, attributes and a password hash) are kept without a time limit, also after deactivation.</p>
+    <p>Preferences are kept until you ask for your data to be deleted. Copies held by service providers and in backups last until they expire there.</p>
+
+    <h2>Your choices and rights</h2>
+    <ul>
+      <li>Delete a conversation yourself in the chat page's conversation list, which shows your {{ thread_list_limit }} most recently used ones. Older ones appear as you delete newer ones, and you can ask for all of your data to be deleted. Deleting removes the conversation and its feedback, and cancels a question still waiting for HR. HR review records (with the question and any reply), audit records and saved copies of general answers stay until their own retention periods end.</li>
+      <li>Download a copy of your data, or delete it, under <a href="/account">My account</a>. After deletion, audit records remain under a random pseudonym, and your sign-in account is not deleted: an administrator can deactivate it, and the app cannot yet remove it.</li>
+      <li>Ask for a correction, or object to the processing. You can always contact HR directly instead of using the assistant.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    {% if contact %}<p>{{ contact }}</p>{% else %}<p>A privacy contact has not been named yet. Ask your HR team.</p>{% endif %}
+  </main>
+{% endblock %}

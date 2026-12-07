@@ -1,0 +1,63 @@
+{% extends "base_admin.html" %}
+{% block title %}Cost dashboard · {{ app_name }}{% endblock %}
+{% block body %}
+  <main id="main" class="admin" tabindex="-1">
+    <h1>Cost dashboard</h1>
+    <p class="muted">Model cost per day and per user, from the token usage the LLM gateway reports, priced with the table below. Users are shown as keyed hashes. Cache hits answer without the answer model.</p>
+    <div class="toolbar">
+      <label for="days">Days</label>
+      <select id="days">
+        <option value="7" selected>7</option>
+        <option value="30">30</option>
+        <option value="90">90</option>
+      </select>
+      <button id="refresh" class="btn" type="button">Refresh</button>
+    </div>
+    <p id="status" class="muted" role="status"></p>
+    <section aria-labelledby="totalsTitle">
+      <h2 id="totalsTitle">Totals</h2>
+      <div id="totals" class="cost-tiles"></div>
+    </section>
+    <section aria-labelledby="daysTitle">
+      <h2 id="daysTitle">Per day</h2>
+      <div class="table-scroll" role="region" aria-label="Table of cost per day" tabindex="0">
+        <table class="cost-table">
+          <thead>
+            <tr>
+              <th scope="col">Day</th><th scope="col">Requests</th><th scope="col">Cache hits</th>
+              <th scope="col">Model calls</th><th scope="col">Tokens</th><th scope="col">Users</th>
+              <th scope="col">Cost (USD)</th><th scope="col">Cost per request</th>
+            </tr>
+          </thead>
+          <tbody id="dayRows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="usersTitle">
+      <h2 id="usersTitle">Top users</h2>
+      <div class="toolbar">
+        <label for="userDay">Day</label>
+        <select id="userDay"></select>
+      </div>
+      <div class="table-scroll" role="region" aria-label="Table of top users" tabindex="0">
+        <table class="cost-table">
+          <thead><tr><th scope="col">User (hash)</th><th scope="col">Requests</th><th scope="col">Cost (USD)</th></tr></thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="pricesTitle">
+      <h2 id="pricesTitle">Prices (USD per 1M tokens)</h2>
+      <div class="table-scroll" role="region" aria-label="Table of prices" tabindex="0">
+        <table class="cost-table">
+          <thead><tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
+          <tbody id="priceRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+{% endblock %}
+{% block scripts %}
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/costs.js"></script>
+{% endblock %}

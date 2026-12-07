@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="chat-layout">
+    <aside class="threads" aria-labelledby="threadsTitle">
+      <div class="threads-head">
+        <h2 id="threadsTitle">Conversations</h2>
+        <button id="threadsToggle" type="button" class="btn threads-toggle" aria-expanded="false" aria-controls="threadsPanel">Show</button>
+      </div>
+      <div id="threadsPanel" class="threads-panel">
+        <button id="newThread" type="button" class="btn btn-primary full">New conversation</button>
+        <p id="threadsStatus" class="muted" role="status">Loading conversations…</p>
+        <ul id="threadList" class="thread-list"></ul>
+      </div>
+    </aside>
+
+    <main id="main" class="chat-main" tabindex="-1">
+      <h1 class="visually-hidden">HR policy assistant</h1>
+      <p class="ai-notice" role="note">
+        <strong>AI-generated — verify with HR.</strong>
+        Answers are written by an AI model from company policy documents and can be wrong.
+        Do not type identity numbers or other people's private details.
+        <a href="{{ notice_url }}">How your data is used</a>
+      </p>
+
+      <div id="chat" class="chat-log" role="log" aria-label="Conversation" tabindex="0">
+        <div id="welcome" class="welcome">
+          <h2>How can I help with HR policies or employee support?</h2>
+          <p class="muted">Answers come only from the company's HR knowledge base. If the evidence is weak, the assistant says so instead of guessing.</p>
+          <ul class="examples">
+            <li><button type="button" class="btn example">How many annual leave days do employees receive?</button></li>
+            <li><button type="button" class="btn example">What is our remote work policy?</button></li>
+            <li><button type="button" class="btn example">What is the notice period during probation?</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <p id="progress" class="progress" role="status"></p>
+        <p id="chatError" class="error" role="alert"></p>
+        <div id="waiting" class="waiting hidden">
+          <p id="waitingText">This conversation is waiting for the HR team.</p>
+          <button id="checkReply" type="button" class="btn">Check for a reply</button>
+        </div>
+        <form id="chatForm" class="composer" novalidate>
+          <label for="question">Your question</label>
+          <div class="composer-row">
+            <textarea id="question" rows="2" maxlength="3000" required aria-describedby="composerHint"></textarea>
+            <button id="send" type="submit" class="btn btn-primary">Ask</button>
+          </div>
+          <p id="composerHint" class="muted small">Enter sends. Shift+Enter starts a new line.</p>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="reportDialog" aria-labelledby="reportTitle">
+    <form id="reportForm">
+      <h2 id="reportTitle">Report a wrong answer</h2>
+      <label for="reportComment">What is wrong with this answer? (optional)</label>
+      <textarea id="reportComment" rows="4" maxlength="1000"></textarea>
+      <p id="reportError" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Send report</button>
+        <button type="button" class="btn" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Delete this conversation?</h2>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button id="confirmYes" type="button" class="btn btn-danger">Delete</button>
+      <button type="button" class="btn" data-close autofocus>Keep it</button>
+    </div>
+  </dialog>
+{% endblock %}
+{% block scripts %}
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/app.js"></script>
+{% endblock %}

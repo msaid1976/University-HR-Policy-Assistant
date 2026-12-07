@@ -1,0 +1,113 @@
+# Local stack: FastAPI app + Postgres + Redis + Mailpit (Qdrant Cloud from .env).
+#   docker compose up -d --build            -> app on http://localhost:8080
+#                                              HR review emails: http://127.0.0.1:8025 (Mailpit)
+#   docker compose run --rm eval            -> one-off evaluation job (profile "tools")
+#   docker compose --profile local-qdrant up -d qdrant  -> optional local Qdrant (http://127.0.0.1:6333)
+#
+# Secrets come from .env (never baked into the image; see .dockerignore).
+
+services:
+  app:
+    build: .
+    env_file:
+      - .env
+    environment:
+      # This stack is for development on this machine (loopback port below): the default
+      # admin/admin account is allowed here. Set ALLOW_DEV_ADMIN=false to switch it off.
+      APP_ENV: ${APP_ENV:-development}
+      ALLOW_DEV_ADMIN: ${ALLOW_DEV_ADMIN:-true}
+      # Inside the compose network, services are reached by service name.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      # Qdrant Cloud (QDRANT_URL in .env) by default. To use the optional local Qdrant
+      # instead, set QDRANT_URL_DOCKER=http://qdrant:6333 and start the local-qdrant profile.
+      QDRANT_URL: ${QDRANT_URL_DOCKER:-${QDRANT_URL}}
+      # Conversations survive container restarts in the stack's Postgres (Stage 5).
+      MEMORY_BACKEND: ${MEMORY_BACKEND_DOCKER:-postgres}
+      # HR review notifications go to the local Mailpit mailbox (Stage 6). For a real mail
+      # server, set SMTP_HOST_DOCKER / SMTP_PORT_DOCKER.
+      SMTP_HOST: ${SMTP_HOST_DOCKER:-mailpit}
+      SMTP_PORT: ${SMTP_PORT_DOCKER:-1025}
+      HITL_NOTIFY_EMAIL_TO: ${HITL_NOTIFY_EMAIL_TO:-hr-reviewers@example.com}
+    ports:
+      # Loopback only: the development stack may have the default admin/admin account.
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # Loopback only (never exposed on the LAN). Host port defaults to 5433 so it
+      # never clashes with a local PostgreSQL on 5432.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    ports:
+      - "127.0.0.1:6379:6379"  # loopback only
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Development mailbox: catches every email the app sends (nothing leaves the machine).
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"  # web UI and API, loopback only
+      - "127.0.0.1:1025:1025"  # SMTP, loopback only
+    restart: unless-stopped
+
+  # Optional local Qdrant: a fallback when the free Qdrant Cloud cluster is suspended (B1).
+  qdrant:
+    image: qdrant/qdrant:v1.15.1
+    environment:
+      # Same key as .env, so clients need no change; empty key = no auth.
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports:
+      - "127.0.0.1:6333:6333"  # loopback only
+    volumes:
+      - qdrantdata:/qdrant/storage
+    profiles:
+      - local-qdrant
+
+  # One-off evaluation job, not started by `docker compose up`.
+  eval:
+    build: .
+    command: python -m hr_assistant.evaluation
+    env_file:
+      - .env
+    profiles:
+      - tools
+
+volumes:
+  pgdata:
+  redisdata:
+  qdrantdata:

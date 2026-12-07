@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="page-{{ page }} portal-app">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <a class="brand" href="/">{{ app_name }}</a>
+    <nav aria-label="Main">
+      <ul>
+        {% if me %}
+        <li><a href="/" {% if page == "chat" %}aria-current="page"{% endif %}>Chat</a></li>
+        <li><a href="/account" {% if page == "account" %}aria-current="page"{% endif %}>My account</a></li>
+        {% else %}
+        <li><a href="/login" {% if page == "login" %}aria-current="page"{% endif %}>Sign in</a></li>
+        {% endif %}
+        <li><a href="{{ notice_url }}" {% if page == "privacy" %}aria-current="page"{% endif %}>Privacy notice</a></li>
+        {% if is_staff %}<li><a href="/admin/reviews">Admin console</a></li>{% endif %}
+      </ul>
+    </nav>
+    {% if me %}
+    <div class="session">
+      <span class="who">{{ me.display_name or me.email }}</span>
+      <button id="signOut" type="button" class="btn btn-small" data-next="/login">Sign out</button>
+    </div>
+    {% endif %}
+  </header>
+  {% block body %}{% endblock %}
+  {% block scripts %}{% if me %}<script src="/static/js/common.js"></script>{% endif %}{% endblock %}
+</body>
+</html>

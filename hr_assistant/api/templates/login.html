@@ -1,0 +1,23 @@
+{% extends layout %}
+{% block title %}{% if portal == "admin" %}Admin sign in{% else %}Sign in{% endif %} · {{ app_name }}{% endblock %}
+{% block body %}
+  <main id="main" class="sign-in" tabindex="-1">
+    <div class="card">
+      <h1>{% if portal == "admin" %}Admin console sign in{% else %}Sign in{% endif %}</h1>
+      <p class="muted">{% if portal == "admin" %}For HR reviewers and administrators.{% else %}Ask HR questions about company policy. Use your work account.{% endif %}</p>
+      <form id="loginForm" method="post" data-portal="{{ portal }}">
+        <label for="email">Email or username</label>
+        <input id="email" name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+        <p id="loginError" class="error" role="alert"></p>
+        <button id="signIn" type="submit" class="btn btn-primary full">Sign in</button>
+      </form>
+      <p class="muted small">Forgotten your password? Ask an HR administrator to reset it.</p>
+      <p class="small">{% if portal == "admin" %}<a href="/login">Employee sign in</a>{% else %}<a href="/admin/login">Admin console sign in</a>{% endif %}</p>
+    </div>
+  </main>
+{% endblock %}
+{% block scripts %}
+  <script src="/static/js/login.js"></script>
+{% endblock %}

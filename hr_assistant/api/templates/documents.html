@@ -1,0 +1,82 @@
+{% extends "base_admin.html" %}
+{% block title %}Documents · {{ app_name }}{% endblock %}
+{% block body %}
+  <main id="main" class="admin" tabindex="-1">
+    <h1>Policy documents</h1>
+    <p class="muted">An upload is stored as pending and becomes searchable only after it is approved in the <a href="/admin/reviews">review queue</a>.</p>
+
+    <section class="card" aria-labelledby="uploadTitle">
+      <h2 id="uploadTitle">Upload a document</h2>
+      <form id="uploadForm" class="upload-form">
+        <div>
+          <label for="replaces">Replaces</label>
+          <select id="replaces" name="replaces">
+            <option value="" selected>Nothing: a new document (or the same file name as before)</option>
+          </select>
+        </div>
+        <div>
+          <label for="file">File (PDF, DOCX, Markdown or text)</label>
+          <input id="file" name="file" type="file" accept=".pdf,.txt,.md,.docx" required>
+        </div>
+        <div>
+          <label for="title">Title (optional, defaults to the file name)</label>
+          <input id="title" name="title" type="text" maxlength="200">
+        </div>
+        <div>
+          <label for="language">Language</label>
+          <select id="language" name="language">
+            <option value="en" selected>English</option>
+            <option value="ms">Bahasa Melayu</option>
+          </select>
+        </div>
+        <div class="field-grid">
+          <div><label for="effective_from">Effective from (empty: today)</label><input id="effective_from" name="effective_from" type="date"></div>
+          <div><label for="effective_to">Effective to (optional)</label><input id="effective_to" name="effective_to" type="date"></div>
+        </div>
+        <fieldset>
+          <legend>Who may see it</legend>
+          <p class="muted small">Comma-separated values, <code>*</code> for everyone. All empty: everyone for a new document, unchanged for an update.</p>
+          <div class="field-grid">
+            <div><label for="country">Countries (codes)</label><input id="country" name="country" type="text" maxlength="500" placeholder="MY, SG"></div>
+            <div><label for="department">Departments</label><input id="department" name="department" type="text" maxlength="500"></div>
+            <div><label for="grade">Grades</label><input id="grade" name="grade" type="text" maxlength="500"></div>
+            <div><label for="employment_type">Employment types</label><input id="employment_type" name="employment_type" type="text" maxlength="500"></div>
+          </div>
+        </fieldset>
+        <button id="uploadBtn" type="submit" class="btn btn-primary">Upload for approval</button>
+      </form>
+      <p id="uploadStatus" role="status"></p>
+    </section>
+
+    <section aria-labelledby="listTitle">
+      <h2 id="listTitle">Stored versions</h2>
+      <button id="refresh" type="button" class="btn">Refresh list</button>
+      <p id="listStatus" class="muted" role="status">Loading documents…</p>
+      <div class="table-scroll" role="region" aria-label="Table of stored versions" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Title</th><th scope="col">Version</th><th scope="col">Status</th>
+              <th scope="col">Effective from</th><th scope="col">Effective to</th><th scope="col">Audience</th>
+              <th scope="col">Language</th><th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="documentRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Please confirm</h2>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button id="confirmYes" type="button" class="btn btn-danger">Confirm</button>
+      <button type="button" class="btn" data-close autofocus>Go back</button>
+    </div>
+  </dialog>
+{% endblock %}
+{% block scripts %}
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/documents.js"></script>
+{% endblock %}

@@ -1,0 +1,155 @@
+# Release: gates -> eval gate -> build -> staging (smoke tested, rolled back on failure)
+# -> manual approval -> production (blue/green, rolled back on failure).
+#
+# Setup (docs/deployment/ci-cd.md): GitHub environments "staging" and "production" (the
+# latter with required reviewers), cloud sign-in through OIDC (no long-lived keys), and the
+# Terraform settings as environment variables TFVARS and BACKEND_HCL.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      cloud:
+        description: Cloud to release to
+        type: choice
+        options: [aws, azure, gcp]
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # OIDC sign-in to the cloud
+
+concurrency:
+  group: deploy-${{ inputs.cloud }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+  CLOUD: ${{ inputs.cloud }}
+
+jobs:
+  gates:
+    uses: ./.github/workflows/ci.yml
+
+  eval:
+    needs: gates
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 120
+    services:
+      redis: # the model gateway keeps its quotas there
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      APP_ENV: test
+      REDIS_URL: redis://127.0.0.1:6379/0
+      JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
+      QDRANT_URL: ${{ secrets.QDRANT_URL }}
+      QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+      # The same provider choice as the deployment (GitHub environment variables).
+      LLM_PRIMARY_PROVIDER: ${{ vars.LLM_PRIMARY_PROVIDER || 'groq' }}
+      LLM_BACKUP_PROVIDER: ${{ vars.LLM_BACKUP_PROVIDER || 'cloudflare' }}
+      LLM_GUARD_PROVIDER: ${{ vars.LLM_GUARD_PROVIDER || 'groq' }}
+      LLM_JUDGE_PROVIDER: ${{ vars.LLM_JUDGE_PROVIDER }}
+      LLM_CUSTOM_BASE_URL: ${{ vars.LLM_CUSTOM_BASE_URL }}
+      LLM_CUSTOM_API_KEY: ${{ secrets.LLM_CUSTOM_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      MESH_API_KEY: ${{ secrets.MESH_API_KEY }}
+      GATEWAY_USER_HASH_KEY: ${{ secrets.GATEWAY_USER_HASH_KEY }}
+      LOGFIRE_TOKEN: ${{ secrets.LOGFIRE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: uv venv && uv pip install -r requirements.txt
+      - name: Red team against the live guards
+        run: .venv/bin/python -m hr_assistant.scripts.redteam_eval --delay ${{ vars.GUARD_DELAY_SECONDS || 21 }}
+      - name: Evaluation gate (exit 0 only when every threshold is met)
+        run: .venv/bin/python -m hr_assistant.evaluation --delay ${{ vars.EVAL_DELAY_SECONDS || 65 }}
+
+  staging:
+    needs: eval
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/cloud-login
+        with:
+          cloud: ${{ inputs.cloud }}
+          aws-role: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          azure-client-id: ${{ vars.AZURE_CLIENT_ID }}
+          azure-tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          azure-subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          gcp-provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp-service-account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Terraform settings
+        env:
+          TFVARS: ${{ vars.TFVARS }}
+          BACKEND_HCL: ${{ vars.BACKEND_HCL }}
+        run: |
+          printf '%s\n' "$TFVARS" > infra/terraform/$CLOUD/envs/staging.tfvars
+          printf '%s\n' "$BACKEND_HCL" > infra/terraform/$CLOUD/envs/staging.backend.hcl
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: uv venv && uv pip install -r requirements.txt
+      - run: .venv/bin/python -m hr_assistant.deploy $CLOUD staging init
+      - run: .venv/bin/python -m hr_assistant.deploy $CLOUD staging build --tag $GITHUB_SHA --yes
+      - name: Release to staging
+        run: .venv/bin/python -m hr_assistant.deploy $CLOUD staging release --tag $GITHUB_SHA --yes
+      - run: .venv/bin/python -m hr_assistant.deploy $CLOUD staging smoke
+      - name: Keep the tested image for production
+        run: |
+          # From the registry: on a re-run the build step keeps the pushed tag and builds nothing.
+          IMAGE=$(.venv/bin/python -m hr_assistant.deploy $CLOUD staging image --tag $GITHUB_SHA | tail -1)
+          docker pull "$IMAGE"
+          docker tag "$IMAGE" hr-assistant:$GITHUB_SHA
+          docker save hr-assistant:$GITHUB_SHA | gzip > image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: image.tar.gz
+          retention-days: 3
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production # required reviewers: the manual approval
+    env:
+      DEPLOY_CONFIRM: prod
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/cloud-login
+        with:
+          cloud: ${{ inputs.cloud }}
+          aws-role: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          azure-client-id: ${{ vars.AZURE_CLIENT_ID }}
+          azure-tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          azure-subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          gcp-provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp-service-account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Terraform settings
+        env:
+          TFVARS: ${{ vars.TFVARS }}
+          BACKEND_HCL: ${{ vars.BACKEND_HCL }}
+        run: |
+          printf '%s\n' "$TFVARS" > infra/terraform/$CLOUD/envs/prod.tfvars
+          printf '%s\n' "$BACKEND_HCL" > infra/terraform/$CLOUD/envs/prod.backend.hcl
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: uv venv && uv pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: image
+      - run: gunzip -c image.tar.gz | docker load
+      - run: .venv/bin/python -m hr_assistant.deploy $CLOUD prod init
+      - name: Push the image tested in staging
+        run: .venv/bin/python -m hr_assistant.deploy $CLOUD prod promote --source hr-assistant:$GITHUB_SHA --tag $GITHUB_SHA
+      - name: Release to production
+        run: .venv/bin/python -m hr_assistant.deploy $CLOUD prod release --tag $GITHUB_SHA

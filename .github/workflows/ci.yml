@@ -1,0 +1,66 @@
+# Every pull request and push: the gates that need no secrets and no cloud.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12" # the same as the Dockerfile
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: uv venv && uv pip install -r requirements-dev.txt
+      - name: Lint
+        run: .venv/bin/ruff check hr_assistant tests && .venv/bin/ruff format --check hr_assistant tests
+      - name: Unit, graph and API tests (including the deterministic red-team cases)
+        run: .venv/bin/python -m pytest -q
+      - name: Static security scan
+        run: .venv/bin/python -m bandit -r hr_assistant -ll -q
+      - name: Dependency audit
+        run: .venv/bin/python -m pip_audit -r requirements.txt --progress-spinner off
+
+  terraform:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud: [aws, azure, gcp]
+    defaults:
+      run:
+        working-directory: infra/terraform/${{ matrix.cloud }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.16.6"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - run: terraform test # offline: mocked providers
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t hr-assistant:ci .
+      - name: The image starts and answers its health check
+        run: |
+          docker run -d --name app -p 8080:8080 -e ASSISTANT_WARMUP=false hr-assistant:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/api/health && exit 0
+            sleep 2
+          done
+          docker logs app
+          exit 1

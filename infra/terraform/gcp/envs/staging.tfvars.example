@@ -1,0 +1,14 @@
+# Copy to staging.tfvars (git-ignored) and fill in. No secrets here.
+environment   = "staging"
+project_id    = "my-gcp-project-id"
+region        = "asia-southeast1"
+min_instances = 2
+max_instances = 3
+extra_environment = {
+  SUPPORT_CONTACT = "HR or the employee assistance programme"
+}
+
+# Provider keys the secrets file must contain. Add the ones you use, for example
+# "CLOUDFLARE_ACCOUNT_ID" and "CLOUDFLARE_API_TOKEN", "MESH_API_KEY" or "LLM_CUSTOM_API_KEY", and name the
+# provider in extra_environment (LLM_BACKUP_PROVIDER, LLM_PRIMARY_PROVIDER, LLM_CUSTOM_BASE_URL, ...).
+# external_secrets = ["JINA_API_KEY", "QDRANT_URL", "QDRANT_API_KEY", "GROQ_API_KEY", "LOGFIRE_TOKEN"]

@@ -1,0 +1,61 @@
+# Production dependencies (pinned). Dev/test tools: requirements-dev.txt
+# Removed from Code A: jupyter, ipykernel, faiss-cpu, streamlit, langchain-groq (unused).
+
+# --- Config ---
+python-dotenv==1.2.4
+pydantic==2.14.4
+pydantic-settings==2.16.3
+
+# --- Agent framework ---
+langchain==1.4.2
+langchain-core==1.6.4
+langgraph==1.2.12
+langgraph-prebuilt==1.1.0
+# Stage 5 conversation memory: Postgres (production) and SQLite (development) checkpointers/stores
+langgraph-checkpoint==4.3.2
+langgraph-checkpoint-postgres==3.2.1
+langgraph-checkpoint-sqlite==3.1.3
+aiosqlite==0.22.1
+langchain-community==0.4.2
+# Stage 7: CacheBackedEmbeddings (already installed with langchain-community; pinned because it is imported)
+langchain-classic==1.1.0
+langchain-text-splitters==1.2.0
+python-docx==1.2.0
+pypdf==6.21.4
+
+# --- Model providers (OpenAI-compatible client) ---
+openai==3.60.0
+langchain-openai==1.6.3
+
+# --- Vector store ---
+langchain-qdrant==1.2.0
+qdrant-client==1.15.1
+# Stage 12: upgraded for pillow security fixes; BM25 vectors checked identical to 0.7.4.
+fastembed==0.9.1
+pillow==13.0.0
+
+# --- Web API ---
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+jinja2==3.1.6
+python-multipart==0.0.34
+httpx==0.29.0
+anyio==4.16.0
+
+# --- Sign-in (Stage 11): signed session tokens and company (OIDC) tokens ---
+pyjwt[crypto]==2.15.1
+cryptography==51.0.0
+
+# --- Infrastructure clients ---
+redis==8.2.0
+psycopg[binary,pool]==3.3.9
+psycopg-pool==3.3.3
+
+# --- Observability / evaluation ---
+logfire[fastapi,httpx]==6.0.1
+glassflow-rius==1.6.0
+langsmith==0.16.3
+openevals==0.2.2
+# Stage 8: offline eval framework (reports to Logfire); versioned YAML prompt sets
+pydantic-evals==2.77.0
+PyYAML==6.0.4

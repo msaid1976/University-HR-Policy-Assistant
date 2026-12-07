@@ -1,0 +1,11 @@
+# Normalise text files to LF in the repo and working tree, so files built
+# into Linux containers (Dockerfile, *.sh, *.py) are never CRLF.
+* text=auto eol=lf
+
+# reference/ must stay byte-identical to the originals (hash-verified): no conversion.
+reference/** -text
+
+*.png binary
+*.jpg binary
+*.pdf binary
+*.ps1 text eol=crlf

@@ -1,0 +1,21 @@
+# Copy to prod.tfvars (git-ignored) and fill in. No secrets here.
+environment             = "prod"
+region                  = "ap-southeast-1"
+domain_name             = "hr.example.com"
+certificate_arn         = "arn:aws:acm:ap-southeast-1:123456789012:certificate/REPLACE-ME"
+# route53_zone_id       = "Z0000000000000"
+allowed_cidr            = "0.0.0.0/0"
+min_instances           = 2
+max_instances           = 6
+database_instance_class = "db.m7g.large"
+redis_node_type         = "cache.m7g.large"
+log_retention_days      = 90
+extra_environment = {
+  SUPPORT_CONTACT = "HR or the employee assistance programme"
+  PRIVACY_CONTACT = "privacy@example.com"
+}
+
+# Provider keys the secrets file must contain. Add the ones you use, for example
+# "CLOUDFLARE_ACCOUNT_ID" and "CLOUDFLARE_API_TOKEN", "MESH_API_KEY" or "LLM_CUSTOM_API_KEY", and name the
+# provider in extra_environment (LLM_BACKUP_PROVIDER, LLM_PRIMARY_PROVIDER, LLM_CUSTOM_BASE_URL, ...).
+# external_secrets = ["JINA_API_KEY", "QDRANT_URL", "QDRANT_API_KEY", "GROQ_API_KEY", "LOGFIRE_TOKEN"]

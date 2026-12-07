@@ -1,0 +1,42 @@
+name: cloud-login
+description: Sign in to the chosen cloud with GitHub's OIDC token (no long-lived keys) and set up Terraform
+inputs:
+  cloud: { required: true, description: aws, azure or gcp }
+  aws-role: { required: false, description: IAM role ARN }
+  aws-region: { required: false, description: AWS region }
+  azure-client-id: { required: false, description: Application (client) id }
+  azure-tenant-id: { required: false, description: Directory (tenant) id }
+  azure-subscription-id: { required: false, description: Subscription id }
+  gcp-provider: { required: false, description: Workload identity provider }
+  gcp-service-account: { required: false, description: Deploy service account }
+runs:
+  using: composite
+  steps:
+    - uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: "1.16.6"
+        terraform_wrapper: false # the deploy tool parses terraform's output
+    - if: inputs.cloud == 'aws'
+      uses: aws-actions/configure-aws-credentials@v6
+      with:
+        role-to-assume: ${{ inputs.aws-role }}
+        aws-region: ${{ inputs.aws-region }}
+    - if: inputs.cloud == 'azure'
+      uses: azure/login@v2
+      with:
+        client-id: ${{ inputs.azure-client-id }}
+        tenant-id: ${{ inputs.azure-tenant-id }}
+        subscription-id: ${{ inputs.azure-subscription-id }}
+    - if: inputs.cloud == 'azure'
+      shell: bash
+      run: |
+        echo "ARM_USE_OIDC=true" >> "$GITHUB_ENV"
+        echo "ARM_CLIENT_ID=${{ inputs.azure-client-id }}" >> "$GITHUB_ENV"
+        echo "ARM_TENANT_ID=${{ inputs.azure-tenant-id }}" >> "$GITHUB_ENV"
+    - if: inputs.cloud == 'gcp'
+      uses: google-github-actions/auth@v2
+      with:
+        workload_identity_provider: ${{ inputs.gcp-provider }}
+        service_account: ${{ inputs.gcp-service-account }}
+    - if: inputs.cloud == 'gcp'
+      uses: google-github-actions/setup-gcloud@v2
